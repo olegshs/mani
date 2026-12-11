@@ -648,3 +648,50 @@ func TestProject_GetProjectsByPathPatterns(t *testing.T) {
 		})
 	}
 }
+
+func TestUpdateProjectsToGitignore(t *testing.T) {
+	// The projects are written in the order given, which is that of the
+	// config, and the lines outside of the # mani # section are kept
+	tests := []struct {
+		name      string
+		gitignore string
+		want      string
+	}{
+		{
+			name:      "an empty file",
+			gitignore: "",
+			want:      "# mani #\nalpha\nbeta\ngamma\n# mani #\n",
+		},
+		{
+			name:      "a file without a section",
+			gitignore: "/keep\n",
+			want:      "/keep\n# mani #\nalpha\nbeta\ngamma\n# mani #\n",
+		},
+		{
+			name:      "a file with a section",
+			gitignore: "/keep\n# mani #\nold\n# mani #\n/after\n",
+			want:      "/keep\n# mani #\nalpha\nbeta\ngamma\n# mani #\n/after\n",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), ".gitignore")
+			if err := os.WriteFile(path, []byte(tt.gitignore), 0644); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := UpdateProjectsToGitignore([]string{"alpha", "beta", "gamma"}, path); err != nil {
+				t.Fatal(err)
+			}
+
+			got, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(got) != tt.want {
+				t.Errorf("got\n%s\nwant\n%s", got, tt.want)
+			}
+		})
+	}
+}

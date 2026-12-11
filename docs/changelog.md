@@ -6,6 +6,10 @@
 
 - Added Azure DevOps sources: `mani init --source ado/<org>` lists all repositories across all projects in the organization through the `az` CLI with the `azure-devops` extension. A single project is listed with `ado/<org>/<project>`. Auth is delegated to `az devops login` or the `AZURE_DEVOPS_EXT_PAT` environment variable.
 
+### Fixes
+
+- `mani sync` and `mani init` write the projects to the `# mani #` section of `.gitignore` in the order of the config: they were written in reverse order
+
 ## 0.35.1
 
 ### Fixes
